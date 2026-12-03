@@ -1849,8 +1849,8 @@ export default function MyTiffinsTab({
           {/* Add / Edit Item Modal */}
           {showItemModal && (
             <div className="fixed inset-0 bg-onyx-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-              <div className="bg-surface-container-lowest border border-sand-neutral rounded-lg max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-fade-in">
-                <div className="flex items-center justify-between pb-4 border-b border-sand-neutral">
+              <div className="bg-surface-container-lowest border border-sand-neutral rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+                <div className="flex items-center justify-between px-6 sm:px-8 pt-6 pb-4 border-b border-sand-neutral shrink-0">
                   <div>
                     <span className="font-label-caps text-label-caps uppercase text-secondary tracking-widest">
                       {editingItem ? 'Edit Item' : 'New Dish'}
@@ -1868,7 +1868,8 @@ export default function MyTiffinsTab({
                   </button>
                 </div>
 
-                <form onSubmit={handleSaveItem} className="space-y-4">
+                <form onSubmit={handleSaveItem} className="flex flex-col flex-1 min-h-0">
+                  <div className="overflow-y-auto px-6 sm:px-8 py-5 space-y-4">
                   {/* Selected Tiffin Context */}
                   <div className="p-3 bg-surface-container-low rounded border border-sand-neutral/40 flex items-center justify-between text-xs">
                     <span className="font-label-caps uppercase text-secondary">Target Tiffin:</span>
@@ -2042,9 +2043,10 @@ export default function MyTiffinsTab({
                       </button>
                     </div>
                   </div>
+                  </div>
 
                   {/* Actions */}
-                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-sand-neutral">
+                  <div className="flex items-center justify-end gap-3 px-6 sm:px-8 py-4 border-t border-sand-neutral shrink-0 bg-surface-container-lowest">
                     <button
                       type="button"
                       onClick={() => setShowItemModal(false)}

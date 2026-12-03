@@ -874,7 +874,7 @@ export default function NearbyTiffinServices({ onNavigate, initialFilters = {}, 
       <HyperlocalBroadcastBanner />
       <AIProviderRecommendations onSelectProvider={(pid) => {
         const match = providers.find((p) => String(p._id || p.id) === String(pid));
-        setSelectedDossierProvider(match || { _id: pid });
+        handleOpenDossier(match || { _id: pid });
       }} />
       <AIMealSuggestions limit={4} />
 
