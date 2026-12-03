@@ -57,6 +57,9 @@ import OfflineBanner from './components/common/OfflineBanner';
 import ThemedAccountStatePage from './components/account/ThemedAccountStatePage';
 import ThemedPaymentResultView from './components/checkout/ThemedPaymentResultView';
 import ThemedLegalModal from './components/legal/ThemedLegalModal';
+import AIOrderAssistant from './components/ai/AIOrderAssistant';
+import AIProviderRecommendations from './components/ai/AIProviderRecommendations';
+import AIMealSuggestions from './components/ai/AIMealSuggestions';
 
 export default function App() {
   const { currentUser, loading: authLoading, loginUser, logoutUser, updateUser } = useAuth();
@@ -1190,6 +1193,16 @@ export default function App() {
               onSelectProvider={handleSelectTopProvider}
             />
 
+            {/* Additive AI Smart Kitchen & Meal Discovery */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              <AIProviderRecommendations onSelectProvider={(pid) => {
+                setSearchFilters({ selectedProviderId: pid });
+                setView('find-tiffin');
+                window.location.hash = '#find-tiffin';
+              }} />
+              <AIMealSuggestions limit={4} />
+            </div>
+
             {/* Popular Meal Categories */}
             <Categories onSelectCategory={(cat) => { setSearchFilters({ mealType: cat }); window.location.hash = '#find-tiffin'; }} />
 
@@ -1326,6 +1339,7 @@ export default function App() {
           <span className="text-sm font-medium">{toast.message}</span>
         </div>
       )}
+      <AIOrderAssistant currentUser={currentUser} />
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { apiRequest } from '../services/api';
+import AIDemandInsights from '../components/ai/AIDemandInsights';
 
 export default function AnalyticsTab({ currentUser }) {
   const [data, setData] = useState(null);
@@ -549,6 +550,9 @@ export default function AnalyticsTab({ currentUser }) {
           ))}
         </div>
       </div>
+
+      {/* ADDITIVE AI DEMAND FORECASTING */}
+      <AIDemandInsights horizonDays={7} />
 
     </div>
   );

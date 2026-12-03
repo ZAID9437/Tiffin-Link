@@ -16,6 +16,8 @@ import EmergencyMealModal from '../components/EmergencyMealModal';
 import AuctionAndMatchingModal from '../components/AuctionAndMatchingModal';
 import HostelBulkPoolModal from '../components/HostelBulkPoolModal';
 import HyperlocalBroadcastBanner from '../components/HyperlocalBroadcastBanner';
+import AIProviderRecommendations from '../components/ai/AIProviderRecommendations';
+import AIMealSuggestions from '../components/ai/AIMealSuggestions';
 import { 
   Zap, 
   Scale, 
@@ -870,6 +872,11 @@ export default function NearbyTiffinServices({ onNavigate, initialFilters = {}, 
 
       {/* Real-time Hyperlocal Broadcast Notifications (Feature 9) */}
       <HyperlocalBroadcastBanner />
+      <AIProviderRecommendations onSelectProvider={(pid) => {
+        const match = providers.find((p) => String(p._id || p.id) === String(pid));
+        setSelectedDossierProvider(match || { _id: pid });
+      }} />
+      <AIMealSuggestions limit={4} />
 
       {/* Advanced Food Tech Innovations Quick Launch Bar - Artisanal Editorial Setup */}
       <section className="w-full bg-surface-container-low dark:bg-stone-900 border-b border-sand-neutral/80 dark:border-stone-800 py-3 px-4 sm:px-6 lg:px-20 overflow-x-auto no-scrollbar">

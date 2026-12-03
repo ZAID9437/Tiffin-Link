@@ -25,9 +25,11 @@ const safetyRoutes = require('./safetyRoutes');
 const adminRoutes = require('./adminRoutes');
 const locationRoutes = require('./locationRoutes');
 const paymentRoutes = require('./paymentRoutes');
+const aiRoutes = require('../ai/routes/aiRoutes');
 
 router.use('/location', locationRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/ai', aiRoutes);
 router.use('/auth', authRoutes);
 router.use('/admin', adminRoutes);
 router.use('/providers', providerRoutes);

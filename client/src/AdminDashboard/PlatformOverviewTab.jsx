@@ -6,6 +6,8 @@ import {
   Users, Repeat, Zap, ShieldAlert, ArrowUpRight, Lock, CheckCheck, RotateCcw,
   BarChart2, FileText, CheckCircle, AlertCircle
 } from 'lucide-react';
+import AIFraudAlerts from '../components/ai/AIFraudAlerts';
+import AIDeliveryRecommendations from '../components/ai/AIDeliveryRecommendations';
 
 export default function PlatformOverviewTab({ data, loading, onRefresh, onNavigate }) {
   // Range Selector State
@@ -1168,6 +1170,11 @@ export default function PlatformOverviewTab({ data, loading, onRefresh, onNaviga
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <AIFraudAlerts />
+        <AIDeliveryRecommendations />
       </div>
 
     </div>
