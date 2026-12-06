@@ -117,15 +117,30 @@ const assistantQuery = async (req, res, next) => {
     if (!query) {
       return res.status(400).json({ success: false, message: 'Query text is required.' });
     }
+    const rawLoc = req.body?.location;
+    const location =
+      rawLoc && typeof rawLoc === 'object' && rawLoc.lat !== undefined && rawLoc.lng !== undefined
+        ? { lat: Number(rawLoc.lat), lng: Number(rawLoc.lng) }
+        : null;
     const result = await orchestration.queryOrderAssistant({
       user: req.user || null,
       providerId: req.providerId || null,
+      driverId: req.driverId || null,
+      location,
       query
     });
     res.json({ success: true, data: result });
   } catch (err) {
     next(err);
   }
+};
+
+const clearAssistantSession = async (req, res) => {
+  if (req.user?._id) {
+    const { normalizeRole } = require('../services/assistantService');
+    orchestration.clearAssistantSession(req.user._id.toString(), normalizeRole(req.user.role));
+  }
+  res.json({ success: true, message: 'Assistant session cleared.' });
 };
 
 const submitFeedback = async (req, res, next) => {
@@ -157,5 +172,6 @@ module.exports = {
   reviewFraudAlert,
   deliveryRecommendations,
   assistantQuery,
+  clearAssistantSession,
   submitFeedback
 };

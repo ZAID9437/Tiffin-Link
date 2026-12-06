@@ -11,6 +11,7 @@ const { requestAiService } = require('../clients/aiServiceClient');
 const AiRecommendationLog = require('../models/AiRecommendationLog');
 const AiForecastRecord = require('../models/AiForecastRecord');
 const AiAnomalyEvent = require('../models/AiAnomalyEvent');
+const { processAssistantQuery, clearSessionContext } = require('./assistantService');
 
 const parsePrepMinutes = (raw) => {
   if (!raw) return null;
@@ -529,7 +530,7 @@ const getDeliveryRecommendations = async () => {
   return { ...aiRes.data, fallback_used: false };
 };
 
-const queryOrderAssistant = async ({ user, providerId = null, query }) => {
+const queryOrderAssistant = async ({ user, providerId = null, driverId = null, location = null, query }) => {
   if (!aiConfig.featureFlags.assistant) {
     return {
       model_version: 'non-ai-fallback',
@@ -542,70 +543,7 @@ const queryOrderAssistant = async ({ user, providerId = null, query }) => {
     };
   }
 
-  const userId = user?._id ? user._id.toString() : 'guest';
-  const role = user?.role || 'customer';
-  const context = {};
-
-  if (role === 'provider' && providerId) {
-    const [orders, forecast] = await Promise.all([
-      Order.find({ providerId }).sort({ createdAt: -1 }).limit(30).select('orderId status paymentStatus tiffinName totalAmount createdAt').lean(),
-      getDemandForecast({ providerId, horizonDays: 7 }).catch(() => null)
-    ]);
-    context.orders = orders;
-    context.demand_forecast = forecast;
-  } else {
-    const [orders, providers, meals] = await Promise.all([
-      user?._id
-        ? Order.find({ customerId: userId }).sort({ createdAt: -1 }).limit(10).select('orderId status paymentStatus tiffinName totalAmount createdAt').lean()
-        : Promise.resolve([]),
-      Provider.find({ status: 'active', isAcceptingOrders: { $ne: false } }).limit(5).select('name businessName cuisines rating').lean(),
-      TiffinItem.find({ isAvailable: true }).limit(8).select('name category price').lean()
-    ]);
-    context.orders = orders;
-    context.providers = providers.map((p) => ({ name: p.businessName || p.name, cuisines: p.cuisines, rating: p.rating }));
-    context.meals = meals;
-  }
-
-  const aiRes = await requestAiService('/ai/assistant/query', {
-    method: 'POST',
-    body: { user_id: userId, role, query, context }
-  });
-
-  if (!aiRes.ok) {
-    const qLower = String(query || '').toLowerCase();
-    let fallbackAnswer = 'I can help you explore local kitchens, meals, and order statuses.';
-
-    if (qLower.includes('order') || qLower.includes('status') || qLower.includes('refund')) {
-      if (context.orders?.length) {
-        const latest = context.orders[0];
-        fallbackAnswer = `Your latest order ${latest.orderId} (${latest.tiffinName}) is currently '${latest.status}' (Payment: ${latest.paymentStatus}).`;
-      } else {
-        fallbackAnswer = user?._id
-          ? 'I found no orders linked to your account yet.'
-          : 'Please sign in to check your personal order status or refund details.';
-      }
-    } else if (context.providers?.length || context.meals?.length) {
-      const provNames = (context.providers || []).slice(0, 3).map((p) => p.name).filter(Boolean);
-      const mealNames = (context.meals || []).slice(0, 3).map((m) => `${m.name} (₹${m.price})`).filter(Boolean);
-      fallbackAnswer = `Active kitchens right now include ${provNames.join(', ') || 'local home kitchens'}${mealNames.length ? `, with meals such as ${mealNames.join(', ')}` : ''}.`;
-    }
-
-    return {
-      model_version: 'non-ai-fallback',
-      fallback_used: true,
-      intent: 'fallback_grounded',
-      answer: fallbackAnswer,
-      grounded_facts: [],
-      data_used: {
-        provider_count: context.providers?.length || 0,
-        meal_count: context.meals?.length || 0,
-        order_count: context.orders?.length || 0
-      },
-      requires_confirmation: false
-    };
-  }
-
-  return { ...aiRes.data, fallback_used: false };
+  return processAssistantQuery({ user, providerId, driverId, location, query });
 };
 
 module.exports = {
@@ -614,5 +552,6 @@ module.exports = {
   getDemandForecast,
   runFraudAnalysis,
   getDeliveryRecommendations,
-  queryOrderAssistant
+  queryOrderAssistant,
+  clearAssistantSession: clearSessionContext
 };

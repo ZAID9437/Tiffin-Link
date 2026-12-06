@@ -14,6 +14,9 @@ const aiFetch = async (path, { method = 'GET', body = null } = {}) => {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('Your session has expired. Please sign in again.');
+    }
     throw new Error(data.message || `AI API error (${res.status})`);
   }
   return data;
@@ -43,11 +46,11 @@ export const reviewFraudAlert = (id, reviewStatus, reviewNotes = '') =>
     body: { reviewStatus, reviewNotes }
   });
 export const fetchDeliveryRecommendations = () => aiFetch('/delivery-recommendations');
-export const queryAiAssistant = (query) => {
+export const queryAiAssistant = (query, location = null) => {
   const hasToken = Boolean(localStorage.getItem('tiffinlink_access_token'));
   return aiFetch(hasToken ? '/assistant/query' : '/public/assistant', {
     method: 'POST',
-    body: { query }
+    body: { query, ...(location ? { location } : {}) }
   });
 };
 export const submitAiFeedback = (module, targetId, helpful, comment = '') =>
